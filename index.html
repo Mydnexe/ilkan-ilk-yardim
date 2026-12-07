@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İlkAn — Acil Durum &amp; İlk Yardım Rehberi (HCI Prototipi)</title>
+  <meta name="description" content="Panik anında bilişsel yükü azaltan, animasyonlu ve sesli yönlendirmeli yeni nesil ilk yardım web arayüzü.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="skip_link">Ana içeriğe atla</a>
+
+  <header class="top-header" role="banner">
+    <div class="header-inner">
+      <button type="button" id="brand-home-btn" class="brand-btn" aria-label="İlkAn Acil Mod ana sayfasına dön">
+        <span class="brand-pulse-badge" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <rect width="32" height="32" rx="9" fill="currentColor" opacity="0.14"/>
+            <path d="M4 16H9.5L12.5 9L16.5 23L19.5 13L22 16H28" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>İlkAn</strong>
+          <small data-i18n="brand_sub">Akıllı İlk Yardım</small>
+        </span>
+      </button>
+
+      <nav class="mode-switcher" aria-label="Uygulama Modları" role="tablist">
+        <button type="button" class="mode-tab is-active" data-mode="emergency" role="tab" aria-selected="true" id="tab-emergency">
+          <span aria-hidden="true">🚨</span>
+          <span data-i18n="tab_emergency">Acil Mod</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="learn" role="tab" aria-selected="false" id="tab-learn">
+          <span aria-hidden="true">🎓</span>
+          <span data-i18n="tab_learn">Öğren &amp; Simülasyon</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="settings-menu-wrap" id="settings-menu-wrap">
+          <button type="button" id="settings-menu-btn" class="icon-pill-btn settings-trigger-btn" aria-haspopup="true" aria-expanded="false" aria-controls="settings-dropdown">
+            <span class="btn-icon" aria-hidden="true">⚙️</span>
+            <span data-i18n="settings_btn">Ayarlar</span>
+          </button>
+
+          <div id="settings-dropdown" class="settings-dropdown" role="menu" hidden>
+            <div class="settings-dropdown-head" data-i18n="settings_menu_title">Ayarlar &amp; Erişilebilirlik</div>
+
+            <button type="button" id="toggle-lang-btn" class="settings-item" role="menuitem" title="Switch to English">
+              <span class="settings-item-left">
+                <span aria-hidden="true">🌐</span>
+                <span data-i18n="settings_lang_label">Dil</span>
+              </span>
+              <span class="settings-pill-val lang-code">TR → EN</span>
+            </button>
+
+            <button type="button" id="toggle-contrast-btn" class="settings-item" role="menuitemcheckbox" aria-pressed="false" title="Yüksek Kontrast Modunu Aç/Kapat">
+              <span class="settings-item-left">
+                <span aria-hidden="true">◐</span>
+                <span data-i18n="contrast_label">Kontrast</span>
+              </span>
+              <span class="menu-toggle-pill" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="open-112-btn" class="emergency-112-btn" aria-haspopup="dialog">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span data-i18n="btn_112">112 ACİL</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main" tabindex="-1">
+    <!-- ==================== VIEW 1: ACİL MOD ==================== -->
+    <section id="view-emergency" class="view-section is-active" aria-labelledby="tab-emergency">
+      <!-- 1A: 0 Saniyede Karar — 6 Dev Kart -->
+      <div id="emergency-home" class="emergency-home">
+        <div class="hero-strip">
+          <div class="hero-copy">
+            <div class="view-context-crumb">
+              <span data-i18n="tab_emergency">Acil Mod</span>
+              <span aria-hidden="true">›</span>
+              <span data-i18n="home_crumb">Tüm Durumlar</span>
+            </div>
+            <h1 data-i18n="hero_title">Şu an ne oluyor?</h1>
+            <p class="hero-sub" data-i18n="hero_sub">Durumu seçin; gereksiz metin olmadan, canlı animasyonlu ve net adımlarla sizi yönlendirelim.</p>
+          </div>
+        </div>
+
+        <div id="emergency-grid" class="emergency-grid" role="list" aria-label="Acil durum kategorileri">
+          <!-- JS tarafından js/data.js ile doldurulur -->
+        </div>
+      </div>
+
+      <!-- 1B: Aktif Karar Ağacı / Müdahale Çalışma Alanı -->
+      <div id="emergency-flow" class="emergency-flow" hidden>
+        <div class="flow-topbar">
+          <button type="button" id="flow-back-btn" class="flow-nav-btn">
+            <span aria-hidden="true">←</span>
+            <span id="flow-back-label" data-i18n="flow_back">Geri</span>
+          </button>
+
+          <div class="flow-top-controls">
+            <button type="button" id="flow-home-btn" class="flow-nav-btn flow-nav-btn--ghost">
+              <span aria-hidden="true">✕</span>
+              <span data-i18n="flow_all_cases">Tüm Durumlar</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="flow-context-header" class="flow-context-header">
+          <div class="flow-context-main">
+            <span id="flow-scenario-icon" class="flow-scenario-icon" aria-hidden="true"></span>
+            <div class="flow-context-titles">
+              <div class="view-context-crumb">
+                <span data-i18n="tab_emergency">Acil Mod</span>
+                <span aria-hidden="true">›</span>
+                <span id="flow-scenario-badge">Senaryo</span>
+              </div>
+              <h1 id="flow-scenario-heading" class="flow-scenario-heading">Senaryo Başlığı</h1>
+            </div>
+          </div>
+          <span id="flow-step-label" class="step-badge flow-step-pill">Adım 1</span>
+        </div>
+
+        <div class="flow-progress-track" aria-hidden="true">
+          <div id="flow-progress-fill" class="flow-progress-fill" style="width: 33%"></div>
+        </div>
+
+        <div class="flow-workspace">
+          <!-- Sol / Üst: Canlı Animasyon Sahnesi -->
+          <div class="animation-stage-card">
+            <div class="stage-header">
+              <span id="anim-badge" class="anim-badge" data-i18n="anim_badge">CANLI HAREKET REHBERİ</span>
+              <div class="anim-controls" role="group" aria-label="Animasyon hız kontrolü">
+                <button type="button" class="anim-speed-btn is-active" data-speed="1" data-i18n="speed_1x">1x Gerçek Hız</button>
+                <button type="button" class="anim-speed-btn" data-speed="0.5" data-i18n="speed_05x">0.5x Yavaş</button>
+                <button type="button" class="anim-speed-btn" data-speed="pause" id="anim-pause-btn" data-i18n="speed_pause">Duraklat</button>
+              </div>
+            </div>
+
+            <div id="animation-canvas" class="animation-canvas" aria-live="polite">
+              <!-- SVG Manevra animasyonu burada render edilir -->
+            </div>
+
+            <p id="anim-caption" class="anim-caption">Hareketi görsel ritimle birebir takip edin.</p>
+          </div>
+
+          <!-- Sağ / Alt: Karar veya Eylem Kartı -->
+          <div class="decision-card" id="decision-card">
+            <h2 id="node-title" class="node-title">Yükleniyor...</h2>
+            <p id="node-subtitle" class="node-subtitle" hidden></p>
+
+            <!-- Etkileşimli Medikal Araçlar (CPR 110 BPM / Heimlich Sayacı / Yanık Sayacı / Kanama Sayacı) -->
+            <div id="node-widget-slot" class="node-widget-slot" hidden></div>
+
+            <!-- Soru Tipi için Dev EVET / HAYIR Butonları -->
+            <div id="node-question-actions" class="question-actions" hidden>
+              <button type="button" id="btn-answer-yes" class="triage-btn triage-btn--yes">
+                <span class="triage-icon" aria-hidden="true">✓</span>
+                <span class="triage-text">
+                  <strong id="yes-label">EVET</strong>
+                  <small id="yes-sub">Devam et</small>
+                </span>
+              </button>
+              <button type="button" id="btn-answer-no" class="triage-btn triage-btn--no">
+                <span class="triage-icon" aria-hidden="true">✕</span>
+                <span class="triage-text">
+                  <strong id="no-label">HAYIR</strong>
+                  <small id="no-sub">Alternatif adım</small>
+                </span>
+              </button>
+            </div>
+
+            <!-- Eylem Tipi için Maksimum 3 Kısa Emir Maddesi -->
+            <ol id="node-bullets" class="action-bullets" hidden></ol>
+
+            <!-- Kırmızı Hata Önleme Şeridi ("BUNU YAPMA!") -->
+            <div id="node-dont-do" class="dont-do-banner" role="alert" hidden>
+              <div class="dont-do-head">
+                <span aria-hidden="true">⛔</span>
+                <strong data-i18n="dont_do_title">BUNU YAPMA! (Hata Önleme)</strong>
+              </div>
+              <p id="node-dont-do-text"></p>
+            </div>
+
+            <!-- Eylem Tipi Sonraki Adım Kontrolleri -->
+            <div id="node-action-footer" class="action-footer" hidden>
+              <button type="button" id="btn-action-next" class="primary-step-btn">
+                <span id="next-btn-label">Sonraki Adıma Geç</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button type="button" id="btn-action-alt" class="secondary-step-btn" hidden>
+                <span id="alt-btn-label">Durum Değişti</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ÖĞREN & SİMÜLASYON ==================== -->
+    <section id="view-learn" class="view-section" hidden aria-labelledby="tab-learn">
+      <div class="section-header-bar">
+        <div>
+          <div class="view-context-crumb">
+            <span data-i18n="tab_learn">Öğren &amp; Simülasyon</span>
+            <span aria-hidden="true">›</span>
+            <span id="learn-active-subtab">Vücut Haritası</span>
+          </div>
+          <h1 id="learn-heading">İnteraktif Vücut Haritası</h1>
+          <p id="learn-sub" data-i18n="learn_sub_bodymap">Vücut bölgelerine tıklayarak temel ilk yardım müdahalelerini ve en yaygın hataları inceleyin.</p>
+        </div>
+        <div class="subtab-group" role="tablist" aria-label="Öğrenme alt modları">
+          <button type="button" class="subtab-btn is-active" data-learntab="bodymap" role="tab" aria-selected="true" data-i18n="subtab_bodymap">
+            🧍 Vücut Haritası
+          </button>
+          <button type="button" class="subtab-btn" data-learntab="simulator" role="tab" aria-selected="false" data-i18n="subtab_sim">
+            ⏱️ 10 Sn Vaka Simülatörü
+          </button>
+        </div>
+      </div>
+
+      <!-- 2A: İnteraktif Vücut Haritası -->
+      <div id="learn-bodymap" class="learn-panel is-active">
+        <div class="bodymap-grid">
+          <div class="bodymap-canvas-card">
+            <div class="bodymap-card-head">
+              <h2 data-i18n="bodymap_head">Bölge Seçin</h2>
+              <span class="hint-chip" data-i18n="bodymap_hint">Tıklayarak incele</span>
+            </div>
+            <div id="bodymap-svg-container" class="bodymap-svg-container">
+              <!-- SVG Vücut Haritası JS ile yerleşir -->
+            </div>
+          </div>
+
+          <div class="bodymap-detail-card" id="bodymap-detail">
+            <div class="detail-top">
+              <span id="zone-badge" class="scenario-badge">Bölge</span>
+              <h2 id="zone-title">Vücuttan bir bölge seçin</h2>
+              <p id="zone-summary" class="zone-summary"></p>
+            </div>
+
+            <div class="zone-anim-preview" id="zone-anim-preview">
+              <!-- Seçili bölgenin animasyon önizlemesi -->
+            </div>
+
+            <div class="zone-info-boxes">
+              <div class="zone-box zone-box--do">
+                <strong data-i18n="zone_do_title">✓ Temel Müdahale</strong>
+                <p id="zone-action-text"></p>
+              </div>
+              <div class="zone-box zone-box--dont">
+                <strong data-i18n="zone_dont_title">⛔ En Yaygın Hata</strong>
+                <p id="zone-mistake-text"></p>
+              </div>
+            </div>
+
+            <button type="button" id="zone-launch-flow-btn" class="primary-step-btn">
+              <span data-i18n="zone_launch_btn">Bu Senaryoyu Acil Modda Aç</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2B: 10 Saniye Vaka Simülatörü -->
+      <div id="learn-simulator" class="learn-panel" hidden>
+        <div class="simulator-shell" id="simulator-shell">
+          <!-- Başlangıç Ekranı -->
+          <div id="sim-intro" class="sim-intro-card">
+            <div class="sim-badge" data-i18n="sim_badge">ZAMAN BASKISI SİMÜLASYONU</div>
+            <h2 data-i18n="sim_intro_title">10 Saniyen Var, Ne Yaparsın?</h2>
+            <p data-i18n-html="sim_intro_sub">Gerçek acil durumlarda karar verme süreniz kritik önem taşır. Karşınıza 6 günlük hayat vakası çıkacak; her vaka için <strong>10 saniyeniz</strong> var.</p>
+            <div class="sim-stats-preview">
+              <div><strong>6</strong><span data-i18n="sim_stat_cases">Gerçekçi Vaka</span></div>
+              <div><strong data-i18n="sim_stat_sec_num">10 sn</strong><span data-i18n="sim_stat_sec">Vaka Başı Süre</span></div>
+              <div><strong data-i18n="sim_stat_instant_num">Anlık</strong><span data-i18n="sim_stat_instant">HCI Geri Bildirimi</span></div>
+            </div>
+            <button type="button" id="sim-start-btn" class="primary-step-btn sim-start-btn">
+              <span data-i18n="sim_start_btn">Simülasyonu Başlat</span>
+              <span aria-hidden="true">▶</span>
+            </button>
+          </div>
+
+          <!-- Aktif Soru Ekranı -->
+          <div id="sim-active" class="sim-active-card" hidden>
+            <div class="sim-hud">
+              <span id="sim-progress-text" class="scenario-badge">Vaka 1 / 6</span>
+              <span id="sim-category-text" class="step-badge">Kategori</span>
+              <span id="sim-timer-text" class="sim-timer-pill">10.0 sn</span>
+            </div>
+            <div class="sim-countdown-bar" aria-hidden="true">
+              <div id="sim-countdown-fill" class="sim-countdown-fill" style="width: 100%"></div>
+            </div>
+
+            <h2 id="sim-question-text" class="sim-question-text"></h2>
+            <div id="sim-options" class="sim-options"></div>
+
+            <div id="sim-feedback" class="sim-feedback" hidden>
+              <strong id="sim-feedback-title"></strong>
+              <p id="sim-feedback-body"></p>
+              <button type="button" id="sim-next-btn" class="primary-step-btn" data-i18n="sim_next_btn">Sonraki Vaka →</button>
+            </div>
+          </div>
+
+          <!-- Sonuç Ekranı -->
+          <div id="sim-results" class="sim-results-card" hidden>
+            <span class="sim-badge" data-i18n="sim_done_badge">SİMÜLASYON TAMAMLANDI</span>
+            <h2 id="sim-final-score">Skor: 0 / 6</h2>
+            <p id="sim-final-summary"></p>
+            <div id="sim-review-list" class="sim-review-list"></div>
+            <button type="button" id="sim-restart-btn" class="primary-step-btn" data-i18n="sim_restart_btn">Tekrar Dene ↻</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobil Alt Başparmak Çubuğu (Thumb Zone) -->
+  <nav class="mobile-bottom-bar" aria-label="Hızlı Mobil Gezinme">
+    <button type="button" class="mobile-bar-btn is-active" data-mode="emergency" data-i18n="mob_emergency">🚨 Acil</button>
+    <button type="button" class="mobile-bar-btn" data-mode="learn" data-i18n="mob_learn">🎓 Öğren</button>
+    <button type="button" class="mobile-bar-btn mobile-bar-btn--danger" id="mobile-112-btn" data-i18n="mob_112">📞 112</button>
+  </nav>
+
+  <!-- 112 ACİL & KONUM MODAL -->
+  <div id="modal-112" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-112-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="status-pill status-pill--danger" data-i18n="modal_pill">ACİL ÇAĞRI &amp; KONUM KARTI</span>
+          <h2 id="modal-112-title" data-i18n="modal_title">112 Acil Yardım Hattı</h2>
+        </div>
+        <button type="button" id="close-112-btn" class="modal-close-btn" aria-label="112">✕</button>
+      </div>
+
+      <div class="location-box">
+        <div class="location-box-head">
+          <strong data-i18n="modal_loc_title">📍 Mevcut Konumunuz (112'ye Okumak İçin)</strong>
+          <div class="location-actions">
+            <button type="button" id="fetch-gps-btn" class="mini-action-btn" data-i18n="gps_refresh">GPS Yenile</button>
+            <button type="button" id="demo-gps-btn" class="mini-action-btn" data-i18n="gps_demo">Demo Konum</button>
+          </div>
+        </div>
+        <p id="gps-readout" class="gps-readout" data-i18n="gps_default">Konum bekleniyor veya demo için “Demo Konum” butonuna basın.</p>
+      </div>
+
+      <div class="script-box">
+        <strong data-i18n="script_title">🗣️ Telefonda 112 Operatörüne Şunu Okuyun:</strong>
+        <p id="operator-script" class="operator-script">
+          “Acil sağlık ekibine ihtiyacım var. Kişinin bilinci ve solunumu kontrol ediliyor. Şu an bulunduğum konum...”
+        </p>
+      </div>
+
+      <div class="slide-call-wrap">
+        <label for="slide-call-range" class="slide-call-label" data-i18n="slide_label">
+          Yanlış aramayı önlemek için sağa kaydırın:
+        </label>
+        <div class="slide-call-track" id="slide-call-track">
+          <div class="slide-call-fill" id="slide-call-fill"></div>
+          <span class="slide-call-prompt" id="slide-call-prompt" data-i18n="slide_prompt">📞 112'yi Aramak İçin Sona Kaydır →</span>
+          <input type="range" id="slide-call-range" min="0" max="100" value="0" aria-label="112">
+        </div>
+        <div id="call-triggered-box" class="call-triggered-box" hidden>
+          <span data-i18n="call_ready">✅ Arama bağlantısı hazırlandı (HCI Prototip Simülasyonu):</span>
+          <a href="tel:112" class="real-tel-link" data-i18n="call_link">tel:112 Bağlantısını Aç</a>
+          <button type="button" id="reset-slide-btn" class="mini-action-btn" data-i18n="call_reset">Sıfırla</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer" role="contentinfo">
+    <p data-i18n-html="footer_disclaimer">
+      <strong>İlkAn HCI Prototipi</strong> — Bu arayüz bir eğitim ve araştırma prototipidir. Tıbbi adımlar genel ilk yardım standartlarını referans alır; gerçek acil durumlarda derhal <strong>112 Acil Çağrı Merkezi</strong>'ni arayın.
+    </p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

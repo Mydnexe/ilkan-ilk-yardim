@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İlkAn — HCI Course Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-stage: #0b1120;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --border: #dbe4ef;
+
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --red-dark: #991b1b;
+
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+
+      --green: #059669;
+      --green-soft: #d1fae5;
+
+      --font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-stage);
+      color: var(--ink);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck-viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 12px 58px;
+      position: relative;
+    }
+
+    .deck-stage {
+      width: min(calc(100vw - 24px), calc((100vh - 70px) * 16 / 9));
+      height: min(calc(100vh - 70px), calc((100vw - 24px) * 9 / 16));
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: var(--surface);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(22px, 2.8vw, 40px) clamp(28px, 3.8vw, 52px);
+      background:
+        radial-gradient(circle at 96% 4%, rgba(2, 132, 199, 0.07), transparent 36%),
+        radial-gradient(circle at 4% 96%, rgba(13, 148, 136, 0.07), transparent 38%),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    .slide:not(.slide--dark)::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--red) 0%, var(--blue) 52%, var(--teal) 100%);
+    }
+
+    .slide.is-active {
+      display: flex;
+      animation: slideFade 0.22s ease-out;
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dark Hero / Closing Theme */
+    .slide--dark {
+      background:
+        radial-gradient(circle at 86% 16%, rgba(239, 68, 68, 0.26), transparent 44%),
+        radial-gradient(circle at 12% 86%, rgba(20, 184, 166, 0.25), transparent 46%),
+        radial-gradient(circle at 52% 45%, rgba(56, 189, 248, 0.07), transparent 55%),
+        linear-gradient(135deg, #070c18 0%, #0f172a 54%, #111827 100%);
+      color: #f8fafc;
+    }
+
+    .slide--dark .muted {
+      color: #cbd5e1;
+    }
+
+    /* Slide Header & Footer */
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: clamp(10px, 1.5vh, 18px);
+      flex-shrink: 0;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      font-size: clamp(0.76rem, 1.02vw, 0.88rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--red-soft);
+      color: var(--red-dark);
+    }
+
+    .kicker--teal {
+      background: var(--teal-soft);
+      color: #0f766e;
+    }
+
+    .kicker--blue {
+      background: var(--blue-soft);
+      color: #0369a1;
+    }
+
+    .kicker--amber {
+      background: var(--amber-soft);
+      color: #92400e;
+    }
+
+    .kicker--dark {
+      background: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(0.9rem, 1.12vw, 1.04rem);
+      color: var(--ink-muted);
+    }
+
+    .slide--dark .brand-mini {
+      color: #94a3b8;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.65rem, 2.75vw, 2.48rem);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      margin-bottom: clamp(6px, 0.8vh, 10px);
+    }
+
+    .slide-lead {
+      font-size: clamp(0.96rem, 1.28vw, 1.16rem);
+      color: #334155;
+      line-height: 1.45;
+      max-width: 92ch;
+      margin-bottom: clamp(12px, 1.6vh, 18px);
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: clamp(8px, 1.1vh, 12px);
+      border-top: 1px solid var(--border);
+      font-size: clamp(0.76rem, 0.94vw, 0.86rem);
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      margin-top: clamp(8px, 1.1vh, 14px);
+    }
+
+    .slide--dark .slide-foot {
+      border-top-color: rgba(148, 163, 184, 0.22);
+      color: #94a3b8;
+    }
+
+    /* Typography & Layout Helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(12px, 1.6vw, 22px);
+      height: auto;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(10px, 1.3vw, 18px);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.2vw, 16px);
+    }
+
+    .card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(14px, 1.7vw, 24px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card--white {
+      background: #ffffff;
+      border-color: #dbe4ef;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card--red {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .card--teal {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+    }
+
+    .card--blue {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+    }
+
+    .card--amber {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .card--dark {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(8px);
+      border-color: rgba(148, 163, 184, 0.24);
+      color: #f1f5f9;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .card h3 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.04rem, 1.35vw, 1.22rem);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card--dark h3 {
+      color: #f8fafc;
+    }
+
+    .card p, .card li {
+      font-size: clamp(0.88rem, 1.12vw, 1.03rem);
+      line-height: 1.48;
+      color: #334155;
+    }
+
+    .card strong {
+      color: var(--ink);
+    }
+
+    .card--dark p, .card--dark li {
+      color: #cbd5e1;
+    }
+
+    .card--dark strong {
+      color: #f8fafc;
+    }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.1vh, 12px);
+    }
+
+    .clean-list li {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .clean-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .clean-list--teal li::before {
+      background: var(--teal);
+    }
+
+    .clean-list--blue li::before {
+      background: var(--blue);
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: clamp(0.7rem, 0.88vw, 0.8rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      width: fit-content;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+
+    /* Slide 1 Specific */
+    .hero-wrap {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: clamp(20px, 3vw, 44px);
+      align-items: center;
+      height: 100%;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.35rem, 4.1vw, 3.65rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 14px 0;
+    }
+
+    .hero-title span {
+      color: #f87171;
+    }
+
+    .hero-sub {
+      font-size: clamp(1.06rem, 1.42vw, 1.28rem);
+      line-height: 1.52;
+      color: #cbd5e1;
+      max-width: 52ch;
+      margin-bottom: 20px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .hero-badge {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: clamp(0.8rem, 1.02vw, 0.92rem);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+    }
+
+    .presenter-meta {
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: clamp(0.76rem, 0.98vw, 0.9rem);
+      color: #e2e8f0;
+      display: inline-block;
+    }
+
+    .hero-visual {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 20px;
+      padding: clamp(18px, 2.2vw, 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.36);
+    }
+
+    .stat-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-mini {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-mini strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 2.1vw, 1.88rem);
+      color: #5eead4;
+      font-weight: 800;
+    }
+
+    .stat-mini span {
+      font-size: clamp(0.78rem, 0.96vw, 0.88rem);
+      line-height: 1.38;
+      color: #cbd5e1;
+    }
+
+    /* Tables & Diagrams */
+    .hci-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(0.84rem, 1.06vw, 0.98rem);
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .hci-table th {
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: left;
+      padding: clamp(8px, 1.05vh, 12px) 14px;
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+
+    .hci-table td {
+      padding: clamp(8px, 1.05vh, 12px) 14px;
+      border-top: 1px solid var(--border);
+      color: #334155;
+      vertical-align: top;
+    }
+
+    .hci-table td:first-child {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .hci-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .flow-diagram {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .flow-box {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(12px, 1.3vw, 16px);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    .flow-box strong {
+      font-size: clamp(0.94rem, 1.18vw, 1.08rem);
+      color: var(--ink);
+    }
+
+    .flow-box p {
+      font-size: clamp(0.82rem, 1.02vw, 0.94rem);
+      line-height: 1.44;
+      color: #334155;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--teal);
+    }
+
+    .myth-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      font-size: clamp(0.82rem, 1.02vw, 0.94rem);
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.05);
+    }
+
+    .myth-bad {
+      color: var(--red-dark);
+      font-weight: 700;
+    }
+
+    .myth-good {
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .layer-item {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: clamp(0.84rem, 1.04vw, 0.96rem);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .layer-item strong {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--ink);
+    }
+
+    .demo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      background: var(--red);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(0.92rem, 1.15vw, 1.06rem);
+      text-decoration: none;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.35);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .demo-btn:hover {
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    /* Bottom Presenter Toolbar */
+    .toolbar {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 999px;
+      padding: 5px 10px;
+      color: #f8fafc;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .tb-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease;
+    }
+
+    .tb-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .tb-btn--accent {
+      background: var(--red);
+    }
+
+    .tb-btn--accent:hover {
+      background: #b91c1c;
+    }
+
+    .tb-btn.is-on {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .tb-counter {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0 6px;
+      color: #cbd5e1;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 50;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), var(--teal));
+      width: 8.33%;
+      transition: width 0.25s ease;
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 58px;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: #e2e8f0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      z-index: 45;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .notes-drawer strong {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #5eead4;
+      margin-bottom: 4px;
+    }
+
+    /* Direct 16:9 PNG Export Mode */
+    body.is-export {
+      overflow: hidden;
+    }
+
+    body.is-export .toolbar,
+    body.is-export .notes-drawer,
+    body.is-export .progress-bar {
+      display: none !important;
+    }
+
+    body.is-export .deck-viewport {
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    body.is-export .deck-stage {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      max-height: none;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    body.is-export .slide.active {
+      animation: none;
+    }
+
+    body.is-export.hide-presenter-text .presenter-meta,
+    body.is-export.hide-presenter-text .presenter-meta strong {
+      color: transparent !important;
+    }
+
+    /* Print / PDF Export (Exact 16:9 Widescreen) */
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: auto;
+        height: auto;
+        overflow: visible;
+        background: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .toolbar,
+      .notes-drawer,
+      .progress-bar {
+        display: none !important;
+      }
+
+      .deck-viewport {
+        display: block;
+        width: auto;
+        height: auto;
+        padding: 0;
+      }
+
+      .deck-stage {
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+      }
+
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 13.333in;
+        height: 7.5in;
+        break-after: page;
+        page-break-after: always;
+        animation: none !important;
+      }
+
+      .slide:last-of-type {
+        break-after: auto;
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" aria-hidden="true">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+  <main class="deck-viewport">
+    <div class="deck-stage" id="deck-stage">
+
+      <!-- ==================== SLIDE 1: TITLE ==================== -->
+      <section class="slide slide--dark is-active" data-notes="Good afternoon everyone. Today I am presenting İlkAn, a panic-resilient emergency and first-aid web interface designed around Human-Computer Interaction principles. During a medical crisis, traditional first-aid websites fail users because of dense paragraphs and cognitive overload. İlkAn solves this with a zero-clutter triage tree, live synchronized animations, hands-free voice guidance, and error prevention.">
+        <div class="slide-top">
+          <span class="kicker kicker--dark">Human-Computer Interaction</span>
+          <span class="brand-mini">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+              <rect width="32" height="32" rx="8" fill="#ef4444" opacity="0.22"/>
+              <path d="M4 16H9.5L12.5 9L16.5 23L19.5 13L22 16H28" stroke="#f87171" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            İlkAn Prototype
+          </span>
+        </div>
+
+        <div class="slide-body">
+          <div class="hero-wrap">
+            <div>
+              <h1 class="hero-title"><span>İlkAn</span> — Panic-Resilient First Aid Web Interface</h1>
+              <p class="hero-sub">
+                Reducing cognitive load in life-critical emergencies through binary triage, live motion coding, and hands-free multimodal interaction.
+              </p>
+              <div class="badge-row">
+                <span class="hero-badge">Human-Computer Interaction</span>
+                <span class="hero-badge">Multimodal UI (Voice + Audio + SVG)</span>
+                <span class="hero-badge">Bilingual TR / EN</span>
+                <span class="hero-badge">Zero-Dependency Web</span>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:0.88rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#f87171;">System Snapshot</span>
+                <span class="mono" style="font-size:0.86rem;color:#94a3b8;">1 Screen = 1 Action</span>
+              </div>
+              <div class="stat-mini-grid">
+                <div class="stat-mini">
+                  <strong>6</strong>
+                  <span>High-contrast emergency entry cards</span>
+                </div>
+                <div class="stat-mini">
+                  <strong>27</strong>
+                  <span>Guided triage &amp; action steps</span>
+                </div>
+                <div class="stat-mini">
+                  <strong>110 BPM</strong>
+                  <span>Web Audio CPR metronome + cue</span>
+                </div>
+                <div class="stat-mini">
+                  <strong>TR / EN</strong>
+                  <span>Dual-language UI, TTS &amp; voice control</span>
+                </div>
+              </div>
+              <p style="font-size:0.9rem;color:#94a3b8;line-height:1.45;">
+                Built around Hick’s Law, Fitts’s Law, Dual Coding Theory, Poka-Yoke error prevention, and WCAG accessibility.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>İlkAn — Emergency &amp; First Aid HCI Prototype</span>
+          <span>Slide 1 / 12 &bull; Press F for Fullscreen &bull; N for Notes</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 2: PROBLEM STATEMENT ==================== -->
+      <section class="slide" data-notes="Why do existing first-aid websites fail in real emergencies? Under acute stress, bystanders experience cognitive tunneling and fine-motor tremor. Yet traditional health portals force users through cookie popups, ads, top navigation bars, and 1,500-word SEO articles before revealing critical instructions—such as giving 2-finger chest thrusts instead of abdominal Heimlich to a choking infant.">
+        <div class="slide-top">
+          <span class="kicker">01 &bull; Problem Statement</span>
+          <span class="brand-mini">İlkAn HCI</span>
+        </div>
+
+        <h2 class="slide-title">Why Conventional First-Aid Websites Fail Under Panic</h2>
+        <p class="slide-lead">Standard health portals optimize for calm reading and search engines—not for a bystander whose hands are shaking with seconds to act.</p>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card--red">
+              <h3>
+                <span>⚠️</span>
+                Legacy Health Websites (2008–Style Clutter)
+              </h3>
+              <ul class="clean-list">
+                <li><strong>Dense text walls:</strong> Critical life-saving actions are buried inside long medical history paragraphs.</li>
+                <li><strong>Distracting UI noise:</strong> Ads, multi-level navbars, and cookie banners inflate search latency.</li>
+                <li><strong>No age differentiation:</strong> Adult abdominal thrusts (Heimlich) and infant techniques blur together, risking organ injury.</li>
+                <li><strong>Passive delivery:</strong> No visual rhythm for CPR (100–120 BPM) and no hands-free support when holding a patient.</li>
+              </ul>
+            </div>
+
+            <div class="card card--teal">
+              <h3>
+                <span>🧠</span>
+                Human Factors During Acute Stress
+              </h3>
+              <ul class="clean-list clean-list--teal">
+                <li><strong>Cognitive tunneling:</strong> Working memory narrows sharply; multi-step menus cause immediate disorientation.</li>
+                <li><strong>Fine-motor tremor:</strong> Small links and close buttons trigger frequent misclicks.</li>
+                <li><strong>Dangerous folk myths:</strong> Stress triggers harmful habits (applying yogurt to burns, shaking unconscious victims, mistaking agonal gasping for normal breathing).</li>
+                <li><strong>Design goal:</strong> Deliver the right step in &lt; 3 seconds with zero clutter and hands-free guidance.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Problem Analysis &amp; Cognitive Ergonomics</span>
+          <span>Slide 2 / 12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 3: TARGET USERS & CONTEXT ==================== -->
+      <section class="slide" data-notes="We identified two distinct user personas and contexts of use. First is the Panic-State Bystander: untrained, stressed, outdoors or in poor lighting, often needing both hands for CPR or pressure on a wound. Second is the Calm-State Learner: students or laypeople building muscle memory proactively before an emergency ever occurs.">
+        <div class="slide-top">
+          <span class="kicker kicker--blue">02 &bull; Users &amp; Context of Use</span>
+          <span class="brand-mini">İlkAn HCI</span>
+        </div>
+
+        <h2 class="slide-title">Dual-Mode Design for Crisis Response &amp; Calm Preparation</h2>
+        <p class="slide-lead">One size does not fit all: an untrained rescuer mid-crisis has completely different needs than a learner practicing calmly.</p>
+
+        <div class="slide-body">
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="card card--white" style="border-left:5px solid var(--red);">
+              <span class="tag-pill" style="background:var(--red-soft);color:var(--red-dark);">Primary Persona A</span>
+              <h3>🚨 Panic-State Bystander</h3>
+              <ul class="clean-list">
+                <li><strong>State:</strong> High adrenaline, shaking hands, zero medical background.</li>
+                <li><strong>Constraint:</strong> Phone lies on the floor while hands perform chest compressions or direct wound pressure.</li>
+                <li><strong>Need:</strong> Instant category entry, binary Yes/No questions, voice commands, and automatic read-aloud.</li>
+              </ul>
+            </div>
+
+            <div class="card card--white" style="border-left:5px solid var(--teal);">
+              <span class="tag-pill" style="background:var(--teal-soft);color:#0f766e;">Primary Persona B</span>
+              <h3>🎓 Calm-State Learner</h3>
+              <ul class="clean-list clean-list--teal">
+                <li><strong>State:</strong> Curious, low stress, reviewing procedures on desktop or mobile.</li>
+                <li><strong>Constraint:</strong> Needs spatial anatomy intuition and time-pressure decision practice.</li>
+                <li><strong>Need:</strong> Interactive Body Map exploration and timed 10-second case feedback to build reflexes.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3>☀️ Environmental Stress</h3>
+              <p>Designed with a persistent <strong>High-Contrast Theme</strong> (<span class="mono">#090d16</span> dark / sharp white) for outdoor glare or dim rooms.</p>
+            </div>
+            <div class="card">
+              <h3>📱 Mobile Thumb-Zone</h3>
+              <p>Fixed bottom thumb bar (<strong>Urgent / Learn / 112</strong>) reachable single-handedly on small screens.</p>
+            </div>
+            <div class="card">
+              <h3>🌐 Bilingual Context</h3>
+              <p>Full runtime <strong>TR / EN switching</strong> (UI, 27 medical flows, animations, TTS voices, and voice commands).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>User Personas &amp; Environmental Constraints</span>
+          <span>Slide 3 / 12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 4: CORE HCI PRINCIPLES ==================== -->
+      <section class="slide" data-notes="Every visual and behavioral choice in İlkAn maps directly to six foundational HCI principles: Hick's Law cuts choices down to 6 cards and binary Yes/No triage; Fitts's Law enlarges touch targets; Dual Coding pairs looping SVG motion with short imperatives; Poka-Yoke prevents deadly mistakes and accidental 112 dialing; Multimodal I/O frees the hands; and WCAG ensures inclusive accessibility.">
+        <div class="slide-top">
+          <span class="kicker kicker--teal">03 &bull; Theoretical Foundation</span>
+          <span class="brand-mini">İlkAn HCI</span>
+        </div>
+
+        <h2 class="slide-title">Six Core HCI Principles Applied in İlkAn</h2>
+        <p class="slide-lead">Grounded in cognitive psychology and usability engineering—not cosmetic decoration.</p>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card card--white">
+              <span class="tag-pill" style="background:var(--red-soft);color:var(--red-dark);">1. Hick’s Law</span>
+              <h3>Shorten Decision Latency</h3>
+              <p>Home screen limits choice to <strong>6 emergency cards</strong>; triage steps strictly present binary <strong>YES / NO</strong> decisions—never multi-level dropdowns.</p>
+            </div>
+
+            <div class="card card--white">
+              <span class="tag-pill" style="background:var(--blue-soft);color:#0369a1;">2. Fitts’s Law</span>
+              <h3>Targets for Shaking Hands</h3>
+              <p>Primary triage &amp; emergency buttons use oversized hit areas, high inter-button spacing, and a bottom thumb bar on mobile viewports.</p>
+            </div>
+
+            <div class="card card--white">
+              <span class="tag-pill" style="background:var(--teal-soft);color:#0f766e;">3. Dual Coding Theory</span>
+              <h3>Motion + Short Imperative</h3>
+              <p>Parallel visual and verbal channels: live looping SVG maneuver illustrations paired with <strong>&le; 3 concise action bullets</strong>.</p>
+            </div>
+
+            <div class="card card--white">
+              <span class="tag-pill" style="background:var(--red-soft);color:var(--red-dark);">4. Poka-Yoke (Error Proofing)</span>
+              <h3>Block Dangerous Myths</h3>
+              <p>Every critical step shows a high-visibility red <strong>“DON’T DO THIS!”</strong> strip plus a <strong>94%-threshold Slide-to-Call 112</strong> lock.</p>
+            </div>
+
+            <div class="card card--white">
+              <span class="tag-pill" style="background:var(--amber-soft);color:#92400e;">5. Multimodal I/O</span>
+              <h3>Hands-Free Assistance</h3>
+              <p>Combines <strong>SpeechRecognition</strong> commands, automatic <strong>SpeechSynthesis</strong> narration, and a <strong>110 BPM Web Audio</strong> beat.</p>
+            </div>
+
+            <div class="card card--white">
+              <span class="tag-pill" style="background:var(--green-soft);color:#065f46;">6. WCAG &amp; Accessibility</span>
+              <h3>Inclusive Under Any Condition</h3>
+              <p>ARIA live regions, full keyboard shortcuts (<span class="mono">←/→/Space/Esc</span>), High-Contrast toggle, and <span class="mono">prefers-reduced-motion</span>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>HCI Laws &amp; Design Rationale</span>
+          <span>Slide 4 / 12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 5: INFORMATION ARCHITECTURE ==================== -->
+      <section class="slide" data-notes="Looking at information architecture, İlkAn separates the interface into two purposeful modes: Emergency Mode for zero-second crisis navigation, and Learn & Simulation Mode for calm practice. In Emergency Mode, the user goes from one of 6 categories straight into a 27-node binary triage tree—with age-safe branches for Adults vs. Infants—and lands on an actionable step with an embedded timer, counter, or metronome, plus instant access to the 112 call card.">
+        <div class="slide-top">
+          <span class="kicker kicker--blue">04 &bull; Information Architecture</span>
+          <span class="brand-mini">İlkAn HCI</span>
+        </div>
+
+        <h2 class="slide-title">Two-Mode Architecture &amp; 0-Second Triage Flow</h2>
+        <p class="slide-lead">Clean separation between urgent crisis execution and calm-state skill building eliminates navigation bloat.</p>
+
+        <div class="slide-body" style="gap:14px;">
+          <div class="card card--white" style="border-top:4px solid var(--red);">
+            <h3 style="color:var(--red-dark);">🚨 Mode 1: Emergency Mode (Crisis Workspace)</h3>
+            <div class="flow-diagram">
+              <div class="flow-box">
+                <span class="tag-pill" style="background:var(--red-soft);color:var(--red-dark);">0 Seconds</span>
+                <strong>6 Dev Cards</strong>
+                <p>Cardiac, Choking, Bleeding, Burn, Fracture, Poisoning + Voice Start button.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">
+                <span class="tag-pill" style="background:var(--blue-soft);color:#0369a1;">Binary Triage</span>
+                <strong>Age &amp; Symptom Splits</strong>
+                <p>27 nodes with Adult (1+ yr) vs. Infant (0–1 yr) safety branches via YES / NO.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">
+                <span class="tag-pill" style="background:var(--teal-soft);color:#0f766e;">Action Stage</span>
+                <strong>SVG + 3 Bullets + Tools</strong>
+                <p>Animated maneuver (1x / 0.5x), DON’T DO THIS strip, and live CPR/Heimlich/Timers.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">
+                <span class="tag-pill" style="background:var(--amber-soft);color:#92400e;">Dispatch</span>
+                <strong>112 &amp; Location Modal</strong>
+                <p>Context-aware 112 script, GPS/Demo coordinates, and Slide-to-Call lock.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card card--teal">
+              <h3>🧍 Mode 2A: Interactive SVG Body Map</h3>
+              <p>Click or Tab-select <strong>6 anatomical regions</strong> (Head, Throat, Chest, Arm, Abdomen, Leg) to preview interventions, common mistakes, and jump directly into Emergency Mode.</p>
+            </div>
+            <div class="card card--amber">
+              <h3>⏱️ Mode 2B: 10-Second Case Simulator</h3>
+              <p><strong>6 realistic time-pressure scenarios</strong> with a live 10.0s countdown bar, immediate audio feedback tones, and post-test medical rationale review.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Navigation &amp; Task Flow</span>
+          <span>Slide 5 / 12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 6: DECISION TREE & ANIMATIONS ==================== -->
+      <section class="slide" data-notes="Let's zoom into the Emergency workspace. It covers six core emergencies with age-specific safety branching—for instance, separating Adult CPR at 5 to 6 centimeters from 2-finger Infant CPR at 4 centimeters. Alongside ≤3 concise bullet instructions, the left stage renders real-time SVG maneuver animations with 1x, 0.5x slow-motion, and pause controls, plus context-aware widgets like the 110 BPM CPR counter or the 15-minute burn cooling timer.">
+        <div class="slide-top">
+          <span class="kicker">05 &bull; Feature Spotlight 1</span>
+          <span class="brand-mini">İlkAn HCI</span>
+        </div>
+
+        <h2 class="slide-title">Triage Logic, Live SVG Animations &amp; Medical Widgets</h2>
+        <p class="slide-lead">Dual-coded step cards adapt to age, severity, and live clinical timing.</p>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card--white">
+              <h3>🧭 6 Emergencies &amp; Age-Safe Branching</h3>
+              <table class="hci-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Key Triage / Safety Split</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Cardiac / Unconscious</strong></td>
+                    <td>Adult (shoulder tap, 5–6 cm) vs. Infant (foot-sole tap, 2-finger 4 cm) + agonal breath check</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Choking</strong></td>
+                    <td>Partial (cough only) vs. Complete (5 Back + 5 Heimlich) &bull; Infant 2-finger chest thrusts</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Severe Bleeding</strong></td>
+                    <td>Standard direct pressure vs. Embedded foreign object stabilization (never pull!)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Burn / Fracture / Poison</strong></td>
+                    <td>Severity triage, open-bone sterile cover, conscious poisoning (114 UZEM / 112)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="card card--blue">
+                <h3>🎬 Functional SVG Motion Stage</h3>
+                <p>Custom animated SVG guides (CPR compression depth, Recovery side roll, Heimlich J-thrust, Burn cooling flow) with <strong>1x Real Speed</strong>, <strong>0.5x Slow</strong>, and <strong>Pause</strong> buttons—auto-respecting <span class="mono">prefers-reduced-motion</span>.</p>
+              </div>
+              <div class="card card--white">
+                <h3>🎛️ Embedded Clinical Micro-Widgets</h3>
+                <ul class="clean-list clean-list--teal">
+                  <li><strong>CPR 110 BPM Counter:</strong> Tracks 30:2 cycles or Hands-Only compressions.</li>
+                  <li><strong>Heimlich &amp; Infant 5+5 Counter:</strong> Syncs back-blow and thrust phases with stage SVG.</li>
+                  <li><strong>15:00 Burn Timer &amp; Bleeding Stopwatch:</strong> Tracks active treatment duration.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Emergency Flows, Animations &amp; Interactive Widgets</span>
+          <span>Slide 6 / 12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 7: MULTIMODAL VOICE & AUDIO ==================== -->
+      <section class="slide" data-notes="One of our strongest HCI contributions is true hands-free multimodal interaction. When the user activates voice commands, the app automatically enables SpeechSynthesis voice output and reads the active step aloud immediately. Crucially, to stop the microphone from hearing its own TTS voice and triggering fake commands, we engineered an echo suppression guard that discards buffered speech packets while speaking plus a 750-millisecond post-speech cooldown.">
+        <div class="slide-top">
+          <span class="kicker kicker--amber">06 &bull; Feature Spotlight 2</span>
+          <span class="brand-mini">İlkAn HCI</span>
+        </div>
+
+        <h2 class="slide-title">Hands-Free Voice Control, Auto-TTS &amp; 110 BPM Audio</h2>
+        <p class="slide-lead">When both hands are compressing a chest or pressing a wound, voice and sound replace the screen.</p>
+
+        <div class="slide-body" style="gap:14px;">
+          <div class="flow-diagram">
+            <div class="flow-box" style="border-color:#99f6e4;background:#f0fdfa;">
+              <span class="tag-pill" style="background:var(--teal-soft);color:#0f766e;">1. Input</span>
+              <strong>Voice Commands (STT)</strong>
+              <p>Continuous <span class="mono">SpeechRecognition</span> in TR/EN matches scenarios (<em>“boğulma / choking”</em>), triage (<em>“yes / no / adult / infant”</em>), <em>“next / back / 112 / repeat / start”</em>.</p>
+            </div>
+            <div class="flow-arrow">⇄</div>
+            <div class="flow-box" style="border-color:#bae6fd;background:#f0f9ff;">
+              <span class="tag-pill" style="background:var(--blue-soft);color:#0369a1;">2. Output</span>
+              <strong>Auto-Enabled TTS</strong>
+              <p>Starting voice mode auto-enables <span class="mono">SpeechSynthesis</span>, prioritizes Neural/Natural voices (<span class="mono">en-GB</span> / <span class="mono">tr-TR</span>), normalizes numbers (112, BPM), and reads every step aloud.</p>
+            </div>
+            <div class="flow-arrow">⇄</div>
+            <div class="flow-box" style="border-color:#fde68a;background:#fffbeb;">
+              <span class="tag-pill" style="background:var(--amber-soft);color:#92400e;">3. Echo Guard</span>
+              <strong>Anti-Loop Protection</strong>
+              <p>Advances <span class="mono">handledResultIndex</span> while speaking + <strong>750 ms</strong> cooldown after <span class="mono">utter.onend</span> so the mic never triggers commands from its own speaker output.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card card--white">
+              <h3>🥁 Web Audio API 110 BPM Metronome</h3>
+              <p>Synthesizes crisp oscillator clicks at <strong>110 BPM</strong> (accented on beats 1 &amp; 10), plays a distinct 520 Hz cue for 2 rescue breaths after 30 compressions, and pulses the visual CPR ring &amp; SVG hands in sync.</p>
+            </div>
+            <div class="card card--white">
+              <h3>🗣️ Live Status &amp; Voice Customizer</h3>
+              <p>Floating live pill dynamically alternates between <strong>“🔊 Reading aloud...”</strong> and <strong>“Dinleniyor / Listening...”</strong>, while the Voice Settings modal lets users pick natural voices and adjust speech rate (<span class="mono">0.80x–1.15x</span>).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Multimodal Feedback Loop &amp; Echo Suppression</span>
+          <span>Slide 7 / 12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 8: ERROR PREVENTION & 112 MODAL ==================== -->
+      <section class="slide" data-notes="First aid is filled with folk remedies that actively harm patients. Every step features a Poka-Yoke red 'DON'T DO THIS!' strip addressing real misconceptions—like never applying yogurt to burns or pulling out an embedded knife. In addition, our 112 Emergency Modal uses a 94% Slide-to-Call slider to prevent accidental calls from trembling fingers, alongside GPS coordinates and a ready-to-read operator script.">
+        <div class="slide-top">
+          <span class="kicker">07 &bull; Feature Spotlight 3</span>
+          <span class="brand-mini">İlkAn HCI</span>
+        </div>
+
+        <h2 class="slide-title">Poka-Yoke Error Prevention &amp; 112 Dispatch Card</h2>
+        <p class="slide-lead">Preventing fatal folk remedies and accidental 112 dialing without adding cognitive friction.</p>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card--red">
+              <h3>⛔ “DON’T DO THIS!” Myth-Busters</h3>
+              <p style="margin-bottom:4px;">High-visibility red alert banners embedded directly at the moment of action:</p>
+              <div class="myth-row"><span class="myth-bad">✕ Yogurt / toothpaste / ice on burns</span><span class="myth-good">✓ Cool running water 15 min</span></div>
+              <div class="myth-row"><span class="myth-bad">✕ Pull out embedded glass/knife</span><span class="myth-good">✓ Stabilize around object</span></div>
+              <div class="myth-row"><span class="myth-bad">✕ Abdominal Heimlich on infants</span><span class="myth-good">✓ 5 back blows + 5 chest thrusts</span></div>
+              <div class="myth-row"><span class="myth-bad">✕ Slap or splash water on fainted victim</span><span class="myth-good">✓ Tap shoulders + check breathing</span></div>
+            </div>
+
+            <div class="card card--white" style="border-top:4px solid var(--red);">
+              <h3>📞 112 Emergency &amp; Location Modal</h3>
+              <ul class="clean-list">
+                <li><strong>Slide-to-Call Guard:</strong> Requires dragging the slider to <strong>&ge; 94%</strong> before revealing the <span class="mono">tel:112</span> trigger—eliminating accidental taps during panic.</li>
+                <li><strong>Live Geolocation + Demo Fallback:</strong> Acquires real browser GPS (<span class="mono">lat, lng, ±accuracy</span>) or provides an instant classroom Demo Location.</li>
+                <li><strong>Context-Aware Operator Script:</strong> Automatically embeds the active emergency scenario, current step, and coordinates into a concise phrase ready to read aloud to the 112 dispatcher.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Error Prevention &amp; Emergency Communication Support</span>
+          <span>Slide 8 / 12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 9: ACTIVE LEARNING & SIMULATOR ==================== -->
+      <section class="slide" data-notes="Outside of emergencies, İlkAn shifts from crisis execution to active retention. The SVG Body Map lets users inspect 6 body zones with keyboard or click support and jump straight into the corresponding Emergency flow. Meanwhile, the 10-Second Case Simulator trains decision speed across 6 realistic traps—rewarding quick, accurate choices with distinct Web Audio confirmation tones and detailed medical explanations.">
+        <div class="slide-top">
+          <span class="kicker kicker--teal">08 &bull; Feature Spotlight 4</span>
+          <span class="brand-mini">İlkAn HCI</span>
+        </div>
+
+        <h2 class="slide-title">Active Learning: Body Map &amp; 10-Second Simulator</h2>
+        <p class="slide-lead">Building calm-state spatial awareness and rapid decision reflexes before an emergency happens.</p>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card--teal">
+              <h3>🧍 Interactive 6-Zone SVG Body Map</h3>
+              <p>Spatial anatomy index supporting both mouse clicks and keyboard focus (<span class="mono">Enter / Space</span>):</p>
+              <div class="grid-2" style="gap:8px;margin-top:4px;">
+                <div class="card card--white" style="padding:8px 10px;"><strong>1. Head / Fainting</strong><p>Recovery position vs. back</p></div>
+                <div class="card card--white" style="padding:8px 10px;"><strong>2. Throat / Airway</strong><p>Back blows + Heimlich</p></div>
+                <div class="card card--white" style="padding:8px 10px;"><strong>3. Chest / Heart</strong><p>110 BPM CPR 5–6 cm</p></div>
+                <div class="card card--white" style="padding:8px 10px;"><strong>4. Arm / Burn &amp; Bleed</strong><p>Water cool / pressure</p></div>
+                <div class="card card--white" style="padding:8px 10px;"><strong>5. Abdomen</strong><p>Embedded object &amp; poison</p></div>
+                <div class="card card--white" style="padding:8px 10px;"><strong>6. Leg / Fracture</strong><p>Immobilize in place</p></div>
+              </div>
+              <p style="margin-top:4px;">Includes a 1-click <strong>“Open in Emergency Mode →”</strong> bridge.</p>
+            </div>
+
+            <div class="card card--white" style="border-top:4px solid var(--amber);">
+              <h3>⏱️ 10-Second Time-Pressure Simulator</h3>
+              <ul class="clean-list clean-list--teal">
+                <li><strong>Controlled Stress Training:</strong> Presents <strong>6 everyday emergency traps</strong> with a live 10.0s depleting countdown bar.</li>
+                <li><strong>Instant Multimodal Feedback:</strong> Correct answers trigger an ascending 660→880 Hz chime; wrong answers or timeouts trigger a low 260 Hz cue and highlight the safe choice.</li>
+                <li><strong>Reflective Review Summary:</strong> Final score (<span class="mono">X / 6</span>) lists every case outcome and the underlying medical justification.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Proactive First-Aid Education &amp; Skill Retention</span>
+          <span>Slide 9 / 12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 10: TECHNICAL ARCHITECTURE ==================== -->
+      <section class="slide" data-notes="Technically, we intentionally built İlkAn with zero external frameworks or bundlers—pure modular HTML, CSS, and Vanilla JavaScript across 8 clean files. In an emergency web tool, instant cold-start loading and offline resilience on mobile browsers matter far more than heavy framework abstractions. All voice synthesis, recognition, synthesized metronome audio, geolocation, and theme/rate persistence run natively via standard Web APIs.">
+        <div class="slide-top">
+          <span class="kicker kicker--blue">09 &bull; Technical Architecture</span>
+          <span class="brand-mini">İlkAn HCI</span>
+        </div>
+
+        <h2 class="slide-title">Zero-Dependency Modular Architecture &amp; Web APIs</h2>
+        <p class="slide-lead">Why Vanilla Web? Instant load time, zero runtime bloat, and clean separation of concerns across 8 files.</p>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="layer-stack">
+              <div class="layer-item">
+                <strong>index.html</strong>
+                <span>Semantic ARIA landmarks, Emergency &amp; Learn views, 112 &amp; Voice modals</span>
+              </div>
+              <div class="layer-item">
+                <strong>css/styles.css</strong>
+                <span>CSS custom properties, Light &amp; High-Contrast themes, keyframe SVG motion, 3-col mobile thumb bar</span>
+              </div>
+              <div class="layer-item">
+                <strong>js/data.js</strong>
+                <span>6 emergency categories, 27 clinical nodes, 6 body zones, 6 simulator cases</span>
+              </div>
+              <div class="layer-item">
+                <strong>js/i18n.js</strong>
+                <span>Complete TR / EN translation dictionary + localized clinical flow overrides</span>
+              </div>
+              <div class="layer-item">
+                <strong>js/animations.js</strong>
+                <span>Procedural inline SVG maneuver library + interactive 6-zone Body Map</span>
+              </div>
+              <div class="layer-item">
+                <strong>js/audio.js &amp; speech.js</strong>
+                <span>110 BPM oscillator metronome, Neural voice ranker, STT intent parser &amp; echo guard</span>
+              </div>
+              <div class="layer-item">
+                <strong>js/app.js</strong>
+                <span>Central state machine, widgets, simulator engine, keyboard shortcuts &amp; modal controller</span>
+              </div>
+            </div>
+
+            <div class="card card--white" style="justify-content:space-between;">
+              <div>
+                <h3>🌐 Native Browser APIs Leveraged</h3>
+                <ul class="clean-list clean-list--blue" style="margin-top:8px;">
+                  <li><strong>Web Speech API (<span class="mono">SpeechRecognition</span>):</strong> Continuous hands-free bilingual command capture.</li>
+                  <li><strong>Web Speech API (<span class="mono">SpeechSynthesis</span>):</strong> Auto-ranked Neural/Natural TTS with sentence chunking.</li>
+                  <li><strong>Web Audio API (<span class="mono">AudioContext</span>):</strong> Zero-asset synthesized 110 BPM beats and feedback chimes.</li>
+                  <li><strong>Geolocation API:</strong> Real-time GPS coordinates for 112 operator readout.</li>
+                  <li><strong>LocalStorage &amp; Media Queries:</strong> Persists language, theme, voice URI, and rate; honors <span class="mono">prefers-reduced-motion</span>.</li>
+                </ul>
+              </div>
+              <div class="card card--teal" style="padding:10px 12px;">
+                <p><strong>Design Takeaway:</strong> Works directly over HTTPS / localhost with zero build step or npm dependencies.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Modular Front-End &amp; Native Web Platform Capabilities</span>
+          <span>Slide 10 / 12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 11: USABILITY EVALUATION PLAN ==================== -->
+      <section class="slide" data-notes="To evaluate İlkAn scientifically in an HCI context, we designed a within-subject A/B usability study comparing a traditional text-heavy first-aid web page against İlkAn with 8 to 10 participants across 3 standardized time-critical tasks. We measure objective task completion time and misclick errors alongside subjective SUS usability and NASA-TLX cognitive workload scores.">
+        <div class="slide-top">
+          <span class="kicker kicker--amber">10 &bull; Usability Evaluation Plan</span>
+          <span class="brand-mini">İlkAn HCI</span>
+        </div>
+
+        <h2 class="slide-title">Proposed A/B Study Design &amp; HCI Metrics</h2>
+        <p class="slide-lead">Empirical evaluation protocol comparing a conventional first-aid article against İlkAn (<em>N</em> = 8–10 participants).</p>
+
+        <div class="slide-body" style="gap:14px;">
+          <div class="grid-2">
+            <div class="card card--white">
+              <h3>📋 3 Standardized Benchmark Tasks</h3>
+              <ul class="clean-list">
+                <li><strong>Task 1 (Airway &amp; Position):</strong> “Which position do you place an unconscious but normally breathing person in?”</li>
+                <li><strong>Task 2 (Age-Critical Intervention):</strong> “Find where and how many chest thrusts are given for a choking infant.”</li>
+                <li><strong>Task 3 (Rhythm &amp; Error Avoidance):</strong> “Maintain the 110 BPM CPR compression rhythm for 15s and identify what never to put on a burn.”</li>
+              </ul>
+            </div>
+
+            <div class="card card--white">
+              <h3>📊 Quantitative &amp; Subjective Metrics</h3>
+              <table class="hci-table">
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th>What It Captures</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Task Completion Time (s)</strong></td>
+                    <td>Speed to reach actionable guidance (Legacy site vs. İlkAn)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Error &amp; Misclick Count</strong></td>
+                    <td>Navigation disorientation and wrong-path rate</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SUS Score (0–100)</strong></td>
+                    <td>Overall perceived usability &amp; learnability</td>
+                  </tr>
+                  <tr>
+                    <td><strong>NASA-TLX Score</strong></td>
+                    <td>Perceived mental, temporal, and frustration workload</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card card--blue">
+            <h3>🎯 Expected Hypothesis (Grounded in Hick &amp; Fitts Models)</h3>
+            <p>Replacing unstructured article scanning with 6 visual targets and binary triage is hypothesized to substantially cut <strong>time-to-action</strong>, reduce <strong>infant-vs-adult confusion errors</strong>, and lower <strong>NASA-TLX cognitive load</strong> under simulated urgency.</p>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Empirical HCI Evaluation Methodology</span>
+          <span>Slide 11 / 12</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 12: LIVE DEMO & CONCLUSION ==================== -->
+      <section class="slide slide--dark" data-notes="To wrap up, here is our 4-step live demonstration plan—starting with hands-free voice control, switching into High-Contrast mode, testing the 110 BPM CPR metronome and Slide-to-Call 112 lock, and checking the 10-second simulator. Future improvements include PWA offline caching, nearby AED mapping, and smartwatch haptic pacing. Thank you for listening—let's jump into the live demo and your questions!">
+        <div class="slide-top">
+          <span class="kicker kicker--dark">11 &bull; Demo, Future Work &amp; Conclusion</span>
+          <span class="brand-mini">İlkAn Prototype</span>
+        </div>
+
+        <h2 class="slide-title" style="color:#ffffff;">Live Demo Roadmap, Future Work &amp; Conclusion</h2>
+        <p class="slide-lead muted">From panic-induced cognitive overload to calm, multimodal, error-proofed action in seconds.</p>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card card--dark">
+              <h3 style="color:#f8fafc;">▶️ Live Classroom Demo Checklist</h3>
+              <ul class="clean-list">
+                <li><strong>1. Hands-Free Voice Mode:</strong> Click <em>Start Voice Control</em> &rarr; hear auto-TTS welcome &rarr; say <em>“Choking”</em> (or <em>“Boğulma”</em>), then <em>“Infant”</em>.</li>
+                <li><strong>2. CPR &amp; High Contrast:</strong> Open <em>Cardiac</em> &rarr; start <strong>110 BPM Metronome</strong> &rarr; toggle <strong>High Contrast</strong> in Settings.</li>
+                <li><strong>3. Poka-Yoke 112 Card:</strong> Open <strong>112 Emergency</strong> &rarr; show Demo Location &rarr; slide &ge; 94% to unlock call link.</li>
+                <li><strong>4. Active Learning:</strong> Briefly preview the <strong>SVG Body Map</strong> and <strong>10s Case Simulator</strong>.</li>
+              </ul>
+              <div style="margin-top:8px;">
+                <a href="index.html" target="_blank" rel="noopener" class="demo-btn">
+                  🚀 Open Live App Demo (index.html) ↗
+                </a>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="card card--dark">
+                <h3 style="color:#5eead4;">🔭 Future Work</h3>
+                <ul class="clean-list clean-list--teal">
+                  <li><strong>Offline PWA Service Worker:</strong> Full first-aid availability with zero cellular signal.</li>
+                  <li><strong>Nearby AED (OED) Map:</strong> Geolocation-linked nearest automated defibrillator locator.</li>
+                  <li><strong>Wearable Haptic CPR Pacing:</strong> Smartwatch wrist vibration at 110 BPM in noisy crowds.</li>
+                  <li><strong>Formal Lab User Study:</strong> Execute the 8–10 participant SUS &amp; NASA-TLX experiment.</li>
+                </ul>
+              </div>
+
+              <div class="card card--dark" style="border-color:rgba(248,113,113,0.45);background:rgba(220,38,38,0.14);">
+                <h3 style="color:#fca5a5;">Thank You! Questions &amp; Live Demo</h3>
+                <p>İlkAn demonstrates how principled HCI design transforms critical medical guidance into immediate, accessible action.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>İlkAn — Human-Computer Interaction Presentation</span>
+          <span>Slide 12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="notes-drawer" id="notes-drawer" hidden>
+    <strong>Speaker Notes (Press N to hide)</strong>
+    <span id="notes-text"></span>
+  </div>
+
+  <nav class="toolbar" aria-label="Presentation controls">
+    <button type="button" class="tb-btn" id="prev-btn" title="Previous Slide (Left Arrow)">← Prev</button>
+    <span class="tb-counter" id="slide-counter">1 / 12</span>
+    <button type="button" class="tb-btn" id="next-btn" title="Next Slide (Right Arrow / Space)">Next →</button>
+    <button type="button" class="tb-btn" id="notes-btn" title="Toggle Speaker Notes (N)">📝 Notes</button>
+    <button type="button" class="tb-btn" id="print-btn" title="Export 16:9 PDF (Ctrl+P)">🖨️ PDF</button>
+    <button type="button" class="tb-btn" id="fs-btn" title="Toggle Fullscreen (F)">⛶ Fullscreen</button>
+    <a href="index.html" target="_blank" rel="noopener" class="tb-btn tb-btn--accent" title="Launch İlkAn App">▶ Live App ↗</a>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var counterEl = document.getElementById('slide-counter');
+      var progressEl = document.getElementById('progress-fill');
+      var notesDrawer = document.getElementById('notes-drawer');
+      var notesText = document.getElementById('notes-text');
+      var notesBtn = document.getElementById('notes-btn');
+      var current = 0;
+
+      function showSlide(index) {
+        if (!slides.length) return;
+        current = Math.max(0, Math.min(slides.length - 1, index));
+
+        for (var i = 0; i < slides.length; i += 1) {
+          slides[i].classList.toggle('is-active', i === current);
+        }
+
+        if (counterEl) {
+          counterEl.textContent = (current + 1) + ' / ' + slides.length;
+        }
+        if (progressEl) {
+          progressEl.style.width = (((current + 1) / slides.length) * 100) + '%';
+        }
+        if (notesText) {
+          notesText.textContent = slides[current].getAttribute('data-notes') || '';
+        }
+      }
+
+      function nextSlide() {
+        showSlide(current + 1);
+      }
+
+      function prevSlide() {
+        showSlide(current - 1);
+      }
+
+      function toggleNotes() {
+        var willShow = notesDrawer.hidden;
+        notesDrawer.hidden = !willShow;
+        notesBtn.classList.toggle('is-on', willShow);
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+
+      document.getElementById('prev-btn').addEventListener('click', prevSlide);
+      document.getElementById('next-btn').addEventListener('click', nextSlide);
+      notesBtn.addEventListener('click', toggleNotes);
+      document.getElementById('fs-btn').addEventListener('click', toggleFullscreen);
+      document.getElementById('print-btn').addEventListener('click', function () {
+        window.print();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          nextSlide();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          prevSlide();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          showSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          showSlide(slides.length - 1);
+        } else if (e.key === 'n' || e.key === 'N') {
+          toggleNotes();
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+        }
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('export') === '1') {
+        document.body.classList.add('is-export');
+        const firstFoot = slides[0] && slides[0].querySelector('.slide-foot span:last-child');
+        if (firstFoot) {
+          firstFoot.textContent = 'Slide 1 / 12';
+        }
+      }
+      if (params.get('editableName') === '1') {
+        document.body.classList.add('hide-presenter-text');
+      }
+      const parsedSlide = parseInt(params.get('slide'), 10);
+      const initialSlide = Number.isFinite(parsedSlide)
+        ? Math.max(0, Math.min(slides.length - 1, parsedSlide))
+        : 0;
+
+      showSlide(initialSlide);
+    })();
+  </script>
+</body>
+</html>
